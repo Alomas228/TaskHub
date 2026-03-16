@@ -1,3 +1,4 @@
+using Api.DependencyInjection;
 using Api.Middleware;
 using Api.UseCases.Users;
 using Api.UseCases.Users.Interfaces;
@@ -62,6 +63,15 @@ public sealed class Startup
                 Version = "v1"
             });
         });
+
+        services.AddSingleton<ISingletonService1, SingletonService1>();
+        services.AddSingleton<ISingletonService2, SingletonService2>();
+
+        services.AddScoped<IScopedService1, ScopedService1>();
+        services.AddScoped<IScopedService2, ScopedService2>();
+
+        services.AddTransient<ITransientService1, TransientService1>();
+        services.AddTransient<ITransientService2, TransientService2>();
     }
 
     /// <summary>
