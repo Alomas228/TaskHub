@@ -1,5 +1,6 @@
 using Api.Controllers.Tasks.Request;
 using Api.Controllers.Tasks.Response;
+using Api.ModelBinders;
 using Logic.Tasks.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -35,7 +36,7 @@ public sealed class TasksController : ControllerBase
     {
         var task = await _taskService.CreateTaskAsync(request!.Title, request.CreatedByUserId, cancellationToken);
         var response = new TaskResponse(task.Id, task.Title, task.CreatedByUserId, task.CreatedUtc);
-        return CreatedAtAction(nameof(GetTaskByIdAsync), new { id = task.Id }, response);
+        return StatusCode(StatusCodes.Status201Created, response);
     }
 
     /// <summary>
@@ -62,8 +63,8 @@ public sealed class TasksController : ControllerBase
     /// <param name="id">Идентификатор задачи</param>
     /// <param name="cancellationToken">Токен отмены</param>
     /// <returns>Задача или 404, если задача не найдена</returns>
-    [HttpGet("{id:guid}")]
-    public async Task<ActionResult<TaskResponse>> GetTaskByIdAsync([FromRoute] Guid id, CancellationToken cancellationToken)
+    [HttpGet("{id}")]
+    public async Task<ActionResult<TaskResponse>> GetTaskByIdAsync([FromRouteTaskId] Guid id, CancellationToken cancellationToken)
     {
         var task = await _taskService.GetTaskByIdAsync(id, cancellationToken);
 
@@ -82,9 +83,9 @@ public sealed class TasksController : ControllerBase
     /// <param name="request">Данные для изменения названия</param>
     /// <param name="cancellationToken">Токен отмены</param>
     /// <returns>204 при успехе</returns>
-    [HttpPut("{id:guid}/title")]
+    [HttpPut("{id}/title")]
     public async Task<IActionResult> SetTaskTitleAsync(
-        [FromRoute] Guid id,
+        [FromRouteTaskId] Guid id,
         [FromBody] SetTaskTitleRequest? request,
         CancellationToken cancellationToken)
     {
@@ -98,8 +99,8 @@ public sealed class TasksController : ControllerBase
     /// <param name="id">Идентификатор задачи</param>
     /// <param name="cancellationToken">Токен отмены</param>
     /// <returns>204 при успехе или 404, если задача не найдена</returns>
-    [HttpDelete("{id:guid}")]
-    public async Task<IActionResult> DeleteTaskByIdAsync([FromRoute] Guid id, CancellationToken cancellationToken)
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteTaskByIdAsync([FromRouteTaskId] Guid id, CancellationToken cancellationToken)
     {
         var deleted = await _taskService.DeleteTaskByIdAsync(id, cancellationToken);
         if (deleted == false)
